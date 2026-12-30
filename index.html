@@ -4,11 +4,28 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="theme-color" content="#ffffff" />
-    <meta name="description" content="Taehun Kim, CTO & Lead Developer at HwaljaLab. Research in human–AI interaction, the Code Weaver agent development platform, corporate AX teaching, and startup activities." />
-    <meta property="og:title" content="Taehun Kim, CTO of HwaljaLab" />
-    <meta property="og:description" content="Research, projects, teaching, and activities of Taehun Kim, CTO of HwaljaLab and lead developer of Code Weaver." />
+    <script>
+      // "/" follows the visitor: their last choice, else Korean if their browser lists it. /ko/ and /en/ stay fixed.
+      if (location.pathname === '/') {
+        let choice = null;
+        try { choice = localStorage.getItem('portfolio-lang'); } catch { /* Fall back to the browser's languages. */ }
+        choice ??= navigator.languages.some(tag => tag.startsWith('ko')) ? 'ko' : 'en';
+        if (choice === 'en') location.replace('/en/' + location.search + location.hash);
+      }
+    </script>
+    <title data-en="Taehun Kim, CTO of HwaljaLab" data-ko="김태훈, 활자랩 CTO">Taehun Kim, CTO of HwaljaLab</title>
+    <meta name="description" content="Taehun Kim, CTO & Lead Developer at HwaljaLab. Research in human–AI interaction, the Code Weaver agent development platform, corporate AX teaching, and startup activities." data-content-en="Taehun Kim, CTO & Lead Developer at HwaljaLab. Research in human–AI interaction, the Code Weaver agent development platform, corporate AX teaching, and startup activities." data-content-ko="활자랩 CTO 김태훈. 인간-AI 상호작용 연구, 에이전트 개발 플랫폼 Code Weaver, 기업 AX 교육, 창업 활동을 소개합니다." />
+    <link rel="canonical" href="https://raflereak.github.io/" />
+    <link rel="alternate" hreflang="ko" href="https://raflereak.github.io/ko/" />
+    <link rel="alternate" hreflang="en" href="https://raflereak.github.io/en/" />
+    <link rel="alternate" hreflang="x-default" href="https://raflereak.github.io/" />
     <meta property="og:type" content="website" />
-    <title>Taehun Kim, CTO of HwaljaLab</title>
+    <meta property="og:url" content="https://raflereak.github.io/" />
+    <meta property="og:title" content="Taehun Kim, CTO of HwaljaLab" data-content-en="Taehun Kim, CTO of HwaljaLab" data-content-ko="김태훈, 활자랩 CTO" />
+    <meta property="og:description" content="Research, projects, teaching, and activities of Taehun Kim, CTO of HwaljaLab and lead developer of Code Weaver." data-content-en="Research, projects, teaching, and activities of Taehun Kim, CTO of HwaljaLab and lead developer of Code Weaver." data-content-ko="활자랩 CTO이자 Code Weaver 메인 개발자 김태훈의 연구, 프로젝트, 교육, 활동을 소개합니다." />
+    <meta property="og:image" content="https://raflereak.github.io/share-en.png" data-content-en="https://raflereak.github.io/share-en.png" data-content-ko="https://raflereak.github.io/share-ko.png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <link rel="preload" href="/fonts/hahmlet-650.woff2" as="font" type="font/woff2" crossorigin />
     <link rel="stylesheet" href="/src/style.css" />
@@ -106,7 +123,7 @@
                 <p class="row-meta" data-en="HCI Korea" data-ko="한국HCI학회">HCI Korea</p>
                 <h4 lang="ko">주행 시 좌우 차량 인지에 대해 햅틱 및 사운드 피드백이 운전자의 운전 경험에 미치는 영향</h4>
                 <p class="row-text translation" data-en="The impact of haptic and auditory feedback on drivers' experience during left and right vehicle detection." data-ko="">The impact of haptic and auditory feedback on drivers' experience during left and right vehicle detection.</p>
-                <p class="row-authors" lang="ko">김태훈, 이도균, 허태훈, 고강현, 공진영</p>
+                <p class="row-authors" lang="ko">김태훈, 이도균, 허태훈, 고강현, 송진영</p>
               </div>
             </li>
             <li class="row publication">
@@ -359,7 +376,7 @@
           <span class="chapter-num" aria-hidden="true">3</span>
           <div>
             <h2 id="teaching-heading" data-en="Teaching" data-ko="교육">Teaching</h2>
-            <p class="chapter-lede" data-en="I help people learn to put AI to work. In 2026 I've been an assistant instructor on corporate AX (AI transformation) courses, supporting hands-on labs and team projects." data-ko="현업에서 AI를 일에 쓰는 법을 함께 익힙니다. 2026년에는 기업 AX(AI 전환) 과정의 보조강사로 실습과 팀 프로젝트를 돕고 있습니다.">I help people learn to put AI to work. In 2026 I've been an assistant instructor on corporate AX (AI transformation) courses, supporting hands-on labs and team projects.</p>
+            <p class="chapter-lede" data-en="I help people learn to put AI to work. In 2026 I was an assistant instructor on corporate AX (AI transformation) courses, supporting hands-on labs and team projects." data-ko="현업에서 AI를 일에 쓰는 법을 함께 익힙니다. 2026년에는 기업 AX(AI 전환) 과정의 보조강사로 실습과 팀 프로젝트를 도왔습니다.">I help people learn to put AI to work. In 2026 I was an assistant instructor on corporate AX (AI transformation) courses, supporting hands-on labs and team projects.</p>
           </div>
         </header>
 

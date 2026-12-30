@@ -29,9 +29,56 @@ test('presents the four sections and the current role without runtime errors', a
   expect(errors).toEqual([]);
 });
 
+test('writes each address in its own language, with share tags, before scripts run', async ({ request }) => {
+  const pages = {
+    '/': ['ko', '김태훈, 활자랩 CTO', '사람과 AI가 함께 일하는'],
+    '/ko/': ['ko', '김태훈, 활자랩 CTO', '사람과 AI가 함께 일하는'],
+    '/en/': ['en', 'Taehun Kim, CTO of HwaljaLab', 'I research, build, and teach'],
+  };
+  for (const [path, [lang, title, headline]] of Object.entries(pages)) {
+    const html = await (await request.get(path)).text();
+    expect(html).toContain(`<html lang="${lang}">`);
+    expect(html).toMatch(new RegExp(`<title[^>]*>${title}</title>`));
+    expect(html).toMatch(new RegExp(`<h1[^>]*>${headline}`));
+    expect(html).toContain(`rel="canonical" href="https://raflereak.github.io${path}"`);
+    expect(html).toContain(`property="og:url" content="https://raflereak.github.io${path}"`);
+    expect(html).toContain(`property="og:title" content="${title}"`);
+    expect(html).toContain(`property="og:image" content="https://raflereak.github.io/share-${lang}.png"`);
+    expect((await request.get(`/share-${lang}.png`)).headers()['content-type']).toBe('image/png');
+  }
+});
+
+test.describe('in a Korean browser', () => {
+  test.use({ locale: 'ko-KR' });
+  test('opens in Korean, even for visitors the old site had marked as English', async ({ page }) => {
+    await page.addInitScript(() => localStorage.setItem('portfolio-language', 'en'));
+    await page.goto('/');
+    await expect(page).toHaveURL('/');
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText('사람과 AI가 함께 일하는 방식을 연구하고, 만들고, 가르칩니다.');
+    await expect(page.getByRole('button', { name: 'KO', exact: true })).toHaveAttribute('aria-pressed', 'true');
+    await page.goto('/en/');
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText('I research, build, and teach how people and AI work together.');
+  });
+});
+
+test('sends visitors without Korean from / to /en/, and leaves /ko/ alone', async ({ page }) => {
+  await page.goto('/#teaching');
+  await expect(page).toHaveURL('/en/#teaching');
+  await expect(page.locator('html')).toHaveAttribute('lang', 'en');
+  await page.goto('/ko/');
+  await expect(page).toHaveURL('/ko/');
+  await expect(page.locator('html')).toHaveAttribute('lang', 'ko');
+  await page.addInitScript(() => Object.defineProperty(navigator, 'languages', { get: () => ['en-US', 'ko-KR'] }));
+  await page.goto('/');
+  await expect(page).toHaveURL('/');
+  await expect(page.locator('html')).toHaveAttribute('lang', 'ko');
+});
+
 test('switches languages and remembers the chosen language after reloading', async ({ page }) => {
   await page.goto('/');
   await page.getByRole('button', { name: 'KO', exact: true }).click();
+  await expect(page).toHaveURL('/ko/');
+  await expect(page.locator('link[rel=canonical]')).toHaveAttribute('href', '/ko/');
   await expect(page.locator('html')).toHaveAttribute('lang', 'ko');
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('사람과 AI가 함께 일하는 방식을 연구하고, 만들고, 가르칩니다.');
   await expect(page.locator('.org-role')).toHaveText('CTO 겸 메인 개발자');
@@ -42,6 +89,8 @@ test('switches languages and remembers the chosen language after reloading', asy
   await page.reload();
   await expect(page.locator('html')).toHaveAttribute('lang', 'ko');
   await expect(page).toHaveTitle(/김태훈/);
+  await page.goto('/');
+  await expect(page.locator('html')).toHaveAttribute('lang', 'ko');
   await page.getByRole('button', { name: 'EN', exact: true }).click();
   await expect(page.locator('html')).toHaveAttribute('lang', 'en');
   await expect(page.locator('.translation').first()).toBeVisible();

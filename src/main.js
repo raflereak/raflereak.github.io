@@ -19,7 +19,7 @@ const projects = {
   },
 };
 
-let language = 'en';
+let language = document.documentElement.lang; // Set per address at build time; see vite.config.js.
 let openProject = null;
 let returnFocus = null;
 let toastTimeout;
@@ -46,7 +46,7 @@ function updateDialog() {
 }
 
 function setLanguage(nextLanguage) {
-  language = nextLanguage === 'ko' ? 'ko' : 'en';
+  language = nextLanguage;
   document.documentElement.lang = language;
   document.querySelectorAll('[data-en][data-ko]').forEach(element => {
     element.textContent = element.dataset[language];
@@ -57,13 +57,8 @@ function setLanguage(nextLanguage) {
   document.querySelectorAll('[data-language]').forEach(button => {
     button.setAttribute('aria-pressed', String(button.dataset.language === language));
   });
-  document.title = language === 'ko' ? '김태훈, 활자랩 CTO' : 'Taehun Kim, CTO of HwaljaLab';
-  document.querySelector('meta[name="description"]').content = language === 'ko'
-    ? '활자랩 CTO 김태훈. 인간-AI 상호작용 연구, 에이전트 개발 플랫폼 Code Weaver, 기업 AX 교육, 창업 활동을 소개합니다.'
-    : 'Taehun Kim, CTO & Lead Developer at HwaljaLab. Research in human–AI interaction, the Code Weaver agent development platform, corporate AX teaching, and startup activities.';
   updateDialog();
   updateMenuLabel();
-  try { localStorage.setItem('portfolio-language', language); } catch { /* Reading works without storage. */ }
 }
 
 function updateMenuLabel() {
@@ -80,7 +75,14 @@ function setMenu(expanded) {
 }
 
 document.querySelectorAll('[data-language]').forEach(button => {
-  button.addEventListener('click', () => setLanguage(button.dataset.language));
+  button.addEventListener('click', () => {
+    setLanguage(button.dataset.language);
+    // The address, and the canonical link phones share, always name the language on screen.
+    history.replaceState(null, '', `/${language}/${location.search}${location.hash}`);
+    document.querySelector('link[rel=canonical]').href = `/${language}/`;
+    // Not the old 'portfolio-language' key: that one stored 'en' for visitors who never chose.
+    try { localStorage.setItem('portfolio-lang', language); } catch { /* Reading works without storage. */ }
+  });
 });
 menuButton.addEventListener('click', () => setMenu(mobileNav.hidden));
 mobileNav.querySelectorAll('a').forEach(link => link.addEventListener('click', () => setMenu(false)));
@@ -148,4 +150,4 @@ const observer = new IntersectionObserver(entries => {
 document.querySelectorAll('main > section[id]').forEach(section => observer.observe(section));
 
 document.querySelector('#year').textContent = new Date().getFullYear();
-try { setLanguage(localStorage.getItem('portfolio-language') || 'en'); } catch { setLanguage('en'); }
+updateMenuLabel();
